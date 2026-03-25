@@ -145,6 +145,7 @@ function SettingsContainer(props) {
     openai: userApiKeys?.openai || "",
     claude: userApiKeys?.claude || "",
     gemini: userApiKeys?.gemini || "",
+    minimax: userApiKeys?.minimax || "",
   });
 
   const [browserApiKeys, setBrowserApiKeys] = useState({
@@ -161,6 +162,7 @@ function SettingsContainer(props) {
         openai: account.data.metadata.userApiKeys.openai || "",
         claude: account.data.metadata.userApiKeys.claude || "",
         gemini: account.data.metadata.userApiKeys.gemini || "",
+        minimax: account.data.metadata.userApiKeys.minimax || "",
       });
     }
   }, [account.data]);
@@ -184,6 +186,7 @@ function SettingsContainer(props) {
         openai: userApiKeys?.openai || "",
         claude: userApiKeys?.claude || "",
         gemini: userApiKeys?.gemini || "",
+        minimax: userApiKeys?.minimax || "",
       }) ||
     JSON.stringify(browserApiKeys) !==
       JSON.stringify({
@@ -285,6 +288,7 @@ function SettingsContainer(props) {
                         OpenAI: "openai",
                         Anthropic: "claude",
                         Gemini: "gemini",
+                        MiniMax: "minimax",
                       }).map(([displayName, provider]) => (
                         <tr
                           key={provider}

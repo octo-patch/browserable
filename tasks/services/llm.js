@@ -99,6 +99,13 @@ async function callOpenAICompatibleLLMWithRetry({
             if (llmKeys["qwen"]) {
                 accountSpecificModelKeys["qwen-plus"] = llmKeys["qwen"];
             }
+
+            if (llmKeys["minimax"]) {
+                accountSpecificModelKeys["minimax-m2.7"] =
+                    llmKeys["minimax"];
+                accountSpecificModelKeys["minimax-m2.7-highspeed"] =
+                    llmKeys["minimax"];
+            }
         }
     }
 
@@ -129,6 +136,13 @@ async function callOpenAICompatibleLLMWithRetry({
 
     if (!!process.env.QWEN_API_KEY) {
         serverSpecificModelKeys["qwen-plus"] = process.env.QWEN_API_KEY;
+    }
+
+    if (!!process.env.MINIMAX_API_KEY) {
+        serverSpecificModelKeys["minimax-m2.7"] =
+            process.env.MINIMAX_API_KEY;
+        serverSpecificModelKeys["minimax-m2.7-highspeed"] =
+            process.env.MINIMAX_API_KEY;
     }
 
     const modelKeys = Object.assign(
@@ -260,6 +274,22 @@ async function callOpenAICompatibleLLM({
             supportedJsonSchema: false,
             supportedJsonOutput: false,
         },
+        "minimax-m2.7": {
+            endpoint: "https://api.minimax.io/v1/chat/completions",
+            apiKey: modelKeys["minimax-m2.7"],
+            actualModel: "MiniMax-M2.7",
+            supportedImageAs: "",
+            supportedJsonSchema: true,
+            supportedJsonOutput: true,
+        },
+        "minimax-m2.7-highspeed": {
+            endpoint: "https://api.minimax.io/v1/chat/completions",
+            apiKey: modelKeys["minimax-m2.7-highspeed"],
+            actualModel: "MiniMax-M2.7-highspeed",
+            supportedImageAs: "",
+            supportedJsonSchema: true,
+            supportedJsonOutput: true,
+        },
     };
 
     // Insert initial record without response
@@ -306,12 +336,19 @@ async function callOpenAICompatibleLLM({
                 }
             }
         } else if (!supportedImageAs) {
-            // this model doesn't support images but the person is asking for it. for now we fallback to gpt-4o
-            // check if gpt-4o is available
-            if (modelKeys["gpt-4o"]) {
-                model = "gpt-4o";
-            } else {
-                throw new Error("No valid image models found");
+            // this model doesn't support images - only fallback to gpt-4o if messages actually contain images
+            const hasImages = copyOfMessages.some(
+                (msg) =>
+                    Array.isArray(msg.content) &&
+                    msg.content.some((c) => c.type === "image_url")
+            );
+            if (hasImages) {
+                // check if gpt-4o is available
+                if (modelKeys["gpt-4o"]) {
+                    model = "gpt-4o";
+                } else {
+                    throw new Error("No valid image models found");
+                }
             }
         }
 
